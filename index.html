@@ -173,6 +173,33 @@ h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-140%);z-index:30;background:rgba(28,33,44,.96);border:1px solid #303848;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 14px 12px 16px;border-radius:16px;display:flex;align-items:center;gap:14px;font-size:14.5px;box-shadow:0 18px 40px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.9,.3,1);max-width:92vw;width:max-content;white-space:nowrap}
 .toast.on{transform:translate(-50%,0)}
 .toast button{color:var(--teal);font-weight:650;font-size:14px;padding:2px 4px}
+
+/* ---------- v2 ---------- */
+.festchip{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:14px;font-weight:550}
+.festchip.on{border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.12);color:#c4b5fd}
+.festchip:disabled{opacity:1}
+.fbadge{display:inline-block;margin-top:4px;margin-left:4px;background:rgba(167,139,250,.14);color:#c4b5fd;font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px}
+.brk .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.brk .r:last-child{border-bottom:0}
+.brk .r span small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.brk .r b{font-weight:600;white-space:nowrap}
+.brk .r.tot{font-weight:700}
+.brk .r.tot b{font-size:17px}
+.brk .r.neg b{color:var(--out)}
+.brk .r.net b{color:var(--gold);font-size:20px}
+.brk .r.dim{color:var(--muted)}
+.switch{position:relative;width:46px;height:28px;border-radius:14px;background:#2a3140;flex:none;transition:background .2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.switch.on{background:#8b5cf6}
+.switch.on:after{transform:translateX(18px)}
+.field input[type=checkbox]{display:none}
+.rates{padding:6px 16px}
+.rates .r{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rates .r:last-child{border-bottom:0}
+.rates .r b{color:var(--gold);font-weight:600;white-space:nowrap;padding-left:10px}
+.field input[type=time].inp{width:124px}
+.stat b{white-space:nowrap}
+.stat.money b{font-size:16px}
 </style>
 </head>
 <body>
@@ -194,11 +221,12 @@ h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
     <div class="status"><span class="dot" id="dot"></span><span id="statusText">Fuera del trabajo</span></div>
     <div class="timer num" id="timer">00:00:00</div>
     <div class="timerlbl" id="timerlbl">Total hoy</div>
+    <button class="festchip" id="festBtn">☆ ¿Hoy es festivo? Márcalo</button>
 
     <div class="stats3">
       <div class="stat"><small>Hoy</small><b class="num" id="sToday">0h 00m</b></div>
-      <div class="stat"><small>Este mes</small><b class="num" id="sMonth">0h 00m</b></div>
-      <div class="stat money"><small>A cobrar mes</small><b class="num" id="sPay">0,00 €</b></div>
+      <div class="stat"><small>Compl. mes</small><b class="num" id="sComp">0h 00m</b></div>
+      <div class="stat money"><small>Bruto mes</small><b class="num" id="sPay">0,00 €</b></div>
     </div>
 
     <button class="installchip" id="installChip" hidden>📲 <span>Instálala en tu pantalla de inicio para usarla como una app</span></button>
@@ -214,8 +242,9 @@ h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
     <h1>Registros</h1>
     <div class="pbar" data-pbar></div>
     <div class="chips">
-      <button class="chip on" data-filter="all">Todos los días</button>
-      <button class="chip" data-filter="extra">Solo con horas extra</button>
+      <button class="chip on" data-filter="all">Todos</button>
+      <button class="chip" data-filter="comp">Con complementarias</button>
+      <button class="chip" data-filter="fest">Festivos</button>
     </div>
     <div class="strip" id="recStrip"></div>
     <div id="recList"></div>
@@ -234,21 +263,42 @@ h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
     <div class="eyebrow">Configuración</div>
     <h1>Ajustes</h1>
 
-    <h2>Lo que cobras</h2>
+    <h2>Tu contrato</h2>
     <div class="group">
-      <div class="field"><label for="fRate">Precio por hora<small>Horas normales</small></label><input class="inp num" id="fRate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
-      <div class="field"><label for="fXRate">Precio hora extra<small>Vacío = igual que la normal</small></label><input class="inp num" id="fXRate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Igual"></div>
-      <div class="field"><label for="fDaily">Jornada diaria (h)<small>Lo que pase de aquí cuenta como extra</small></label><input class="inp num" id="fDaily" type="number" inputmode="decimal" step="0.25" min="0" placeholder="8"></div>
-      <div class="field"><label for="fCur">Moneda</label><select class="inp" id="fCur"><option>€</option><option>$</option><option>£</option><option>MXN</option><option>ARS</option><option>COP</option><option>CLP</option></select></div>
+      <div class="field"><label>Sueldo base mensual<small>Bruto, cubre tu horario fijo</small></label><input class="inp num" data-k="base" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      <div class="field"><label>Entrada de tu horario</label><input class="inp num" data-k="schedIn" type="time"></div>
+      <div class="field"><label>Salida de tu horario<small>Fuera de esta franja = complementarias</small></label><input class="inp num" data-k="schedOut" type="time"></div>
     </div>
-    <p class="note">Pon la jornada a 0 si quieres que todas las horas cuenten igual, sin separar extras.</p>
+
+    <h2>Precios por hora (bruto)</h2>
+    <div class="group">
+      <div class="field"><label>Hora complementaria<small>Cada hora fuera de tu horario</small></label><input class="inp num" data-k="comp" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      <div class="field"><label>Plus nocturnidad<small>Por cada hora nocturna</small></label><input class="inp num" data-k="night" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      <div class="field"><label>Nocturno desde</label><input class="inp num" data-k="nightFrom" type="time"></div>
+      <div class="field"><label>Nocturno hasta</label><input class="inp num" data-k="nightTo" type="time"></div>
+      <div class="field"><label>Plus festividad<small>Cada hora en festivo o domingo</small></label><input class="inp num" data-k="fest" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      <div class="field"><label>Plus domingo<small>Cada hora trabajada en domingo</small></label><input class="inp num" data-k="dom" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      <label class="field" style="cursor:pointer"><span style="font-size:15px">Los domingos cuentan como festivo<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Se les aplica el plus de festividad</small></span><input type="checkbox" data-k="sundayFest"><span class="switch" id="swSunday"></span></label>
+      <label class="field" style="cursor:pointer"><span style="font-size:15px">Plus domingo también en festivos<small style="display:block;color:var(--muted);font-size:12px;margin-top:2px">Actívalo si en la nómina te pagan el plus domingo los festivos</small></span><input type="checkbox" data-k="domInFest"><span class="switch" id="swDomFest"></span></label>
+    </div>
+
+    <h2>Así se paga cada hora</h2>
+    <div class="group rates" id="rateTable"></div>
+
+    <h2>Retenciones</h2>
+    <div class="group">
+      <div class="field"><label>Retención total (%)<small>Seguridad Social + IRPF, para el neto</small></label><input class="inp num" data-k="tax" type="number" inputmode="decimal" step="0.01" min="0" max="100"></div>
+      <div class="field"><label>Moneda</label><select class="inp" data-k="currency"><option>€</option><option>$</option><option>£</option></select></div>
+    </div>
+    <button class="btn" id="bDefaults">↺ Restablecer precios por defecto</button>
+    <p class="note">Si te suben el sueldo o te cambian el horario, cámbialo aquí: todos los registros se recalculan solos.</p>
 
     <h2>Tus datos</h2>
     <button class="btn" id="bCsv">⬇︎ Exportar todo a Excel (CSV)</button>
     <button class="btn" id="bBackup">💾 Guardar copia de seguridad</button>
     <button class="btn" id="bRestore">↺ Restaurar copia</button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
-    <p class="note">Los datos se guardan solo en este móvil, sin cuentas ni servidores. Haz una copia de vez en cuando (por ejemplo, a fin de mes) y guárdala en iCloud Drive, Google Drive o envíatela por correo.</p>
+    <p class="note">Los datos se guardan solo en este móvil, sin cuentas ni servidores. Haz una copia de vez en cuando (por ejemplo, a fin de mes) y guárdala en iCloud Drive o envíatela por correo.</p>
 
     <h2>Instalar en el móvil</h2>
     <div class="group steps">
@@ -261,7 +311,7 @@ h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 
     <h2>Zona peligrosa</h2>
     <button class="btn danger" id="bWipe">Borrar todos los registros</button>
-    <p class="note" style="text-align:center;margin-top:22px">Mis Horas · v1.0</p>
+    <p class="note" style="text-align:center;margin-top:22px">Mis Horas · v2.1</p>
   </section>
 </div>
 
@@ -283,8 +333,8 @@ h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;le
 'use strict';
 const KEY = 'mishoras.v1';
 const H = 3600000;
-const DEF = { rate: 0, extraRate: '', dailyHours: 8, currency: '€' };
-let DB = { sessions: [], settings: { ...DEF } };
+const DEF = { base: 1250, schedIn: '15:00', schedOut: '22:00', comp: 9.54, night: 2.86, nightFrom: '22:00', nightTo: '06:00', fest: 7.15, dom: 0.68, sundayFest: true, domInFest: false, tax: 8.55, currency: '€' };
+let DB = { sessions: [], holidays: {}, settings: { ...DEF } };
 const P = { mode: 'month', ref: new Date(), from: '', to: '', filter: 'all' };
 let tab = 'home';
 
@@ -300,75 +350,132 @@ const clock = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad
 const hm = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}h ${pad(m % 60)}m`; };
 const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
 const dec = ms => (ms / H).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const money = v => { const c = DB.settings.currency || '€'; return (v || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + c; };
+const eur = v => (v || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = v => eur(v) + ' ' + (DB.settings.currency || '€');
+const num = v => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; };
+const tmin = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const inBand = (m, a, b) => a === b ? false : a < b ? (m >= a && m < b) : (m >= a || m < b);
 const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DOW = ['dom','lun','mar','mié','jue','vie','sáb'];
+const F = ['ms', 'ord', 'comp', 'night', 'fest', 'dom'];
 
 /* ---------- storage ---------- */
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const p = JSON.parse(raw); DB.sessions = Array.isArray(p.sessions) ? p.sessions : []; DB.settings = { ...DEF, ...(p.settings || {}) }; }
+    if (raw) {
+      const p = JSON.parse(raw);
+      DB.sessions = Array.isArray(p.sessions) ? p.sessions : [];
+      DB.holidays = p.holidays && typeof p.holidays === 'object' ? p.holidays : {};
+      DB.settings = { ...DEF };
+      if (p.settings && p.v === 2) { for (const k in DEF) if (p.settings[k] !== undefined) DB.settings[k] = p.settings[k]; }
+      else if (p.settings && p.settings.currency) { DB.settings.currency = p.settings.currency; }
+    }
   } catch (e) {}
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 2, ...DB })); }
   catch (e) { toast('⚠️ No se ha podido guardar'); }
 }
 const active = () => DB.sessions.find(s => s.end == null);
 
-/* ---------- calculations ---------- */
-function rates() {
-  const S = DB.settings, r = +S.rate || 0;
-  const x = (S.extraRate === '' || S.extraRate == null || isNaN(+S.extraRate)) ? r : +S.extraRate;
-  return { r, x, lim: Math.max(0, +S.dailyHours || 0) * H };
+/* ---------- motor de cálculo ---------- */
+const isSundayKey = k => keyDate(k).getDay() === 0;
+const isFestKey = k => !!DB.holidays[k] || (!!DB.settings.sundayFest && isSundayKey(k));
+function schedMs() { let d = tmin(DB.settings.schedOut) - tmin(DB.settings.schedIn); if (d < 0) d += 1440; return d * 60000; }
+// Reparte un fichaje en franjas: en horario / complementaria, nocturna, festiva, domingo
+function split(s, now) {
+  const S = DB.settings, end = s.end ?? now, r = { ms: 0, ord: 0, comp: 0, night: 0, fest: 0, dom: 0 };
+  if (!(end > s.start)) return r;
+  const si = tmin(S.schedIn), so = tmin(S.schedOut), ni = tmin(S.nightFrom), no = tmin(S.nightTo);
+  const cuts = [s.start, end], d0 = new Date(s.start);
+  for (let d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()); +d < end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))
+    for (const m of [0, si, so, ni, no]) { const t = +new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m); if (t > s.start && t < end) cuts.push(t); }
+  cuts.sort((x, y) => x - y);
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const len = cuts[i + 1] - cuts[i]; if (len <= 0) continue;
+    const mid = new Date(cuts[i] + len / 2), mod = mid.getHours() * 60 + mid.getMinutes(), k = dayKey(mid);
+    r.ms += len;
+    if (inBand(mod, si, so)) r.ord += len; else r.comp += len;
+    if (inBand(mod, ni, no)) r.night += len;
+    if (isFestKey(k)) r.fest += len;
+    if (mid.getDay() === 0 || (S.domInFest && DB.holidays[k])) r.dom += len;
+  }
+  return r;
+}
+function euros(r) {
+  const S = DB.settings;
+  const e = { comp: r.comp / H * num(S.comp), night: r.night / H * num(S.night), fest: r.fest / H * num(S.fest), dom: r.dom / H * num(S.dom) };
+  e.var = e.comp + e.night + e.fest + e.dom;
+  return e;
+}
+// Sueldo base: entero en cada mes con fichajes (y el mes actual), proporcional si el periodo coge parte del mes
+function basePart(a, b) {
+  const base = num(DB.settings.base); if (!base) return 0;
+  const mk = d => d.getFullYear() * 12 + d.getMonth();
+  const months = new Set(DB.sessions.map(s => mk(new Date(s.start))));
+  months.add(mk(new Date()));
+  const A = new Date(+a);
+  let tot = 0;
+  for (let d = new Date(A.getFullYear(), A.getMonth(), 1); +d < +b; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+    const e = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    const from = Math.max(+d, +a), to = Math.min(+e, +b);
+    if (to > from && months.has(mk(d))) tot += base * Math.round((to - from) / 864e5) / Math.round((e - d) / 864e5);
+  }
+  return tot;
 }
 function agg(a, b) {
-  const { r, x, lim } = rates(), now = Date.now(), map = new Map();
+  const now = Date.now(), map = new Map();
   for (const s of DB.sessions) {
     if (s.start < +a || s.start >= +b) continue;
     const k = dayKey(s.start);
     let d = map.get(k);
-    if (!d) { d = { key: k, sessions: [], ms: 0 }; map.set(k, d); }
+    if (!d) { d = { key: k, sessions: [] }; F.forEach(f => d[f] = 0); map.set(k, d); }
     d.sessions.push(s);
-    d.ms += Math.max(0, (s.end ?? now) - s.start);
+    const r = split(s, now); F.forEach(f => d[f] += r[f]);
   }
   const days = [...map.values()].sort((p, q) => q.key.localeCompare(p.key));
-  const T = { ms: 0, normal: 0, extra: 0, pay: 0, extraPay: 0, days: days.length, max: null, extraDays: 0 };
+  const T = { days: days.length, max: null, compDays: 0, festDays: 0 };
+  F.forEach(f => T[f] = 0);
   for (const d of days) {
     d.sessions.sort((p, q) => p.start - q.start);
-    d.normal = lim > 0 ? Math.min(d.ms, lim) : d.ms;
-    d.extra = d.ms - d.normal;
-    d.pay = d.normal / H * r + d.extra / H * x;
-    T.ms += d.ms; T.normal += d.normal; T.extra += d.extra; T.pay += d.pay; T.extraPay += d.extra / H * x;
-    if (d.extra > 0) T.extraDays++;
+    d.e = euros(d); d.isFest = isFestKey(d.key);
+    F.forEach(f => T[f] += d[f]);
+    if (d.comp > 0) T.compDays++;
+    if (d.fest > 0) T.festDays++;
     if (!T.max || d.ms > T.max.ms) T.max = d;
   }
+  T.e = euros(T);
+  T.base = basePart(a, b);
+  T.gross = T.base + T.e.var;
+  T.taxE = T.gross * num(DB.settings.tax) / 100;
+  T.net = T.gross - T.taxE;
   return { days, T };
 }
-function todayRange() { const d = new Date(); const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()); const b = new Date(a); b.setDate(b.getDate() + 1); return [a, b]; }
+function todayRange() { const d = new Date(); const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()); return [a, new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1)]; }
 function monthRange(d = new Date()) { return [new Date(d.getFullYear(), d.getMonth(), 1), new Date(d.getFullYear(), d.getMonth() + 1, 1)]; }
+function festLabel(k) { return DB.holidays[k] ? 'Festivo' : (DB.settings.sundayFest && isSundayKey(k)) ? 'Domingo' : ''; }
 
-/* ---------- period ---------- */
+/* ---------- periodo ---------- */
 function periodRange(mode = P.mode, ref = P.ref) {
   const r = new Date(ref);
-  if (mode === 'week') { const a = new Date(r.getFullYear(), r.getMonth(), r.getDate()); a.setDate(a.getDate() - ((a.getDay() + 6) % 7)); const b = new Date(a); b.setDate(b.getDate() + 7); return [a, b]; }
+  if (mode === 'week') { const a = new Date(r.getFullYear(), r.getMonth(), r.getDate()); a.setDate(a.getDate() - ((a.getDay() + 6) % 7)); return [a, new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7)]; }
   if (mode === 'year') return [new Date(r.getFullYear(), 0, 1), new Date(r.getFullYear() + 1, 0, 1)];
   if (mode === 'custom') {
     const [ma, mb] = monthRange();
     const a = P.from ? keyDate(P.from) : ma;
-    let b = P.to ? keyDate(P.to) : new Date(mb.getTime() - 864e5);
+    let b = P.to ? keyDate(P.to) : new Date(+mb - 864e5);
     b = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1);
     return b > a ? [a, b] : [a, new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1)];
   }
   return monthRange(r);
 }
 function prevRange() {
-  if (P.mode === 'custom') { const [a, b] = periodRange(); const len = b - a; return [new Date(+a - len), a]; }
+  if (P.mode === 'custom') { const [a, b] = periodRange(); return [new Date(+a - (b - a)), a]; }
   const r = new Date(P.ref);
   if (P.mode === 'week') r.setDate(r.getDate() - 7);
   else if (P.mode === 'year') r.setFullYear(r.getFullYear() - 1);
-  else r.setDate(1), r.setMonth(r.getMonth() - 1);
+  else { r.setDate(1); r.setMonth(r.getMonth() - 1); }
   return periodRange(P.mode, r);
 }
 function periodLabel() {
@@ -379,7 +486,7 @@ function periodLabel() {
   const f = d => `${d.getDate()} ${MES[d.getMonth()].slice(0, 3)}`;
   return `${f(a)} – ${f(e)}${e.getFullYear() !== new Date().getFullYear() ? ' ' + e.getFullYear() : ''}`;
 }
-function prevWord() { return { week: 'la semana anterior', month: 'al mes anterior', year: 'al año anterior', custom: 'al periodo anterior' }[P.mode]; }
+function prevWord() { return { week: 'a la semana anterior', month: 'al mes anterior', year: 'al año anterior', custom: 'al periodo anterior' }[P.mode]; }
 function shift(dir) {
   const r = new Date(P.ref);
   if (P.mode === 'week') r.setDate(r.getDate() + 7 * dir);
@@ -405,15 +512,17 @@ document.addEventListener('click', e => {
   if (s) { shift(+s.dataset.shift); return; }
   const f = e.target.closest('[data-filter]');
   if (f) { P.filter = f.dataset.filter; $$('[data-filter]').forEach(c => c.classList.toggle('on', c === f)); renderRecords(); return; }
+  const g = e.target.closest('[data-goto]');
+  if (g) { go(g.dataset.goto); return; }
   const d = e.target.closest('[data-day]');
-  if (d) { openDay(d.dataset.day); return; }
+  if (d && !e.target.closest('#sheet')) { openDay(d.dataset.day); return; }
 });
 document.addEventListener('change', e => {
   if (e.target.matches('[data-from]')) { P.from = e.target.value; renderAll(); }
   if (e.target.matches('[data-to]')) { P.to = e.target.value; renderAll(); }
 });
 
-/* ---------- HOME ---------- */
+/* ---------- FICHAR ---------- */
 const ICON_IN = '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>';
 const ICON_OUT = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>';
 function renderHome() {
@@ -421,12 +530,10 @@ function renderHome() {
   $('#greet').textContent = h < 6 ? 'Buenas noches' : h < 13 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches';
   $('#todayTitle').textContent = cap(now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
   const a = active();
-  const [ta, tb] = todayRange();
-  const today = agg(ta, tb);
+  const today = agg(...todayRange());
   const month = agg(...monthRange());
   const tms = today.T.ms;
-  const btn = $('#bigbtn');
-  btn.className = 'big ' + (a ? 'out' : 'in');
+  $('#bigbtn').className = 'big ' + (a ? 'out' : 'in');
   $('#biglabel').textContent = a ? 'SALIDA' : 'ENTRADA';
   $('#bighint').textContent = a ? 'Pulsa al terminar' : 'Pulsa al llegar';
   $('#bigicon').innerHTML = a ? ICON_OUT : ICON_IN;
@@ -435,22 +542,31 @@ function renderHome() {
   $('#statusText').textContent = a ? `Trabajando desde las ${clock(a.start)}` : lastToday ? `Última salida a las ${clock(lastToday.end)}` : 'Fuera del trabajo';
   $('#timer').textContent = hms(a ? Date.now() - a.start : tms);
   $('#timerlbl').textContent = a ? 'Turno actual' : 'Total hoy';
-  const { lim } = rates();
-  const p = lim > 0 ? tms / lim : 0;
-  const ring = $('#ring');
+  const lim = schedMs(), p = lim > 0 ? tms / lim : 0, ring = $('#ring');
   ring.classList.toggle('working', !!a);
   ring.classList.toggle('over', p > 1);
   $('#prog').style.strokeDashoffset = 804.25 * (1 - Math.min(1, p));
+  // festivo de hoy
+  const tk = dayKey(now), fb = $('#festBtn');
+  if (!DB.holidays[tk] && DB.settings.sundayFest && now.getDay() === 0) { fb.className = 'festchip on'; fb.textContent = '★ Domingo · se paga como festivo'; fb.disabled = true; }
+  else { fb.disabled = false; fb.className = 'festchip' + (DB.holidays[tk] ? ' on' : ''); fb.textContent = DB.holidays[tk] ? '★ Hoy es festivo · tocar para quitar' : '☆ ¿Hoy es festivo? Márcalo'; }
   $('#sToday').textContent = hm(tms);
-  $('#sMonth').textContent = hm(month.T.ms);
-  $('#sPay').textContent = money(month.T.pay);
+  $('#sComp').textContent = hm(month.T.comp);
+  $('#sPay').textContent = money(month.T.gross);
   const ss = today.days[0]?.sessions || [];
   $('#todayList').innerHTML = ss.length ? ss.map(s => `
     <button class="row" style="width:100%" data-day="${dayKey(s.start)}">
       <span class="num">${clock(s.start)}<span class="arrow">→</span>${s.end ? clock(s.end) : '<span class="live-tag">en curso</span>'}</span>
       <span class="muted num">${hm((s.end ?? Date.now()) - s.start)}</span>
-    </button>`).join('') : `<div class="row"><span class="muted">Aún no has fichado hoy</span></div>`;
+    </button>`).join('') + (today.T.comp > 0 ? `<div class="row"><span class="muted">Complementarias hoy</span><span class="num" style="color:var(--gold)">${hm(today.T.comp)} · +${money(today.T.e.var)}</span></div>` : '')
+    : `<div class="row"><span class="muted">Aún no has fichado hoy</span></div>`;
 }
+function toggleHoliday(k) {
+  if (DB.holidays[k]) delete DB.holidays[k]; else DB.holidays[k] = true;
+  save(); renderAll();
+  toast(DB.holidays[k] ? 'Día marcado como festivo' : 'Ya no es festivo');
+}
+$('#festBtn').addEventListener('click', () => toggleHoliday(dayKey(Date.now())));
 let lock = false;
 $('#bigbtn').addEventListener('click', () => {
   if (lock) return; lock = true; setTimeout(() => lock = false, 900);
@@ -467,133 +583,167 @@ $('#bigbtn').addEventListener('click', () => {
 });
 $('#forgotBtn').addEventListener('click', () => openEdit(null, dayKey(Date.now())));
 
-/* ---------- RECORDS ---------- */
+/* ---------- REGISTROS ---------- */
 function dayCard(d) {
-  const dt = keyDate(d.key);
+  const dt = keyDate(d.key), fl = festLabel(d.key);
   return `<button class="day" data-day="${d.key}">
     <div class="dnum"><b>${dt.getDate()}</b><span>${DOW[dt.getDay()]}</span></div>
     <div class="dmid"><div class="times num">${d.sessions.map(s => `${clock(s.start)}<span class="arrow"> → </span>${s.end ? clock(s.end) : '<span class="live-tag">en curso</span>'}`).join('<br>')}</div></div>
-    <div class="dright"><div class="hrs num">${hm(d.ms)}</div>${rates().r || rates().x ? `<div class="pay num">${money(d.pay)}</div>` : ''}${d.extra > 0 ? `<span class="xbadge num">+${hm(d.extra)} extra</span>` : ''}</div>
+    <div class="dright"><div class="hrs num">${hm(d.ms)}</div>${d.e.var > 0.005 ? `<div class="pay num">+${money(d.e.var)}</div>` : ''}${d.comp > 0 ? `<span class="xbadge num">+${hm(d.comp)} compl.</span>` : ''}${fl ? `<span class="fbadge">${fl}</span>` : ''}</div>
   </button>`;
 }
 function renderRecords() {
   const [a, b] = periodRange();
   const { days, T } = agg(a, b);
-  const list = P.filter === 'extra' ? days.filter(d => d.extra > 0) : days;
-  $('#recStrip').innerHTML = `<div><small>Días</small><b class="num">${T.days}</b></div><div><small>Horas</small><b class="num">${hm(T.ms)}</b></div><div><small>Extra</small><b class="num" style="color:var(--gold)">${hm(T.extra)}</b></div><div><small>Importe</small><b class="num">${money(T.pay)}</b></div>`;
+  const list = P.filter === 'comp' ? days.filter(d => d.comp > 0) : P.filter === 'fest' ? days.filter(d => d.fest > 0) : days;
+  $('#recStrip').innerHTML = `<div><small>Días</small><b class="num">${T.days}</b></div><div><small>Horas</small><b class="num">${hm(T.ms)}</b></div><div><small>Compl.</small><b class="num" style="color:var(--gold)">${hm(T.comp)}</b></div><div><small>Variable</small><b class="num">${money(T.e.var)}</b></div>`;
   if (!list.length) {
-    $('#recList').innerHTML = `<div class="empty"><b>${P.filter === 'extra' ? 'Sin horas extra' : 'Sin registros'}</b>${P.filter === 'extra' ? 'Ningún día de este periodo pasa de la jornada.' : 'No hay fichajes en este periodo.<br>Usa «Añadir» si te falta alguno.'}</div>`;
+    const t = { all: ['Sin registros', 'No hay fichajes en este periodo.<br>Usa «Añadir» si te falta alguno.'], comp: ['Sin complementarias', 'Ningún día de este periodo tiene horas fuera de tu horario.'], fest: ['Sin festivos', 'No has trabajado ningún festivo ni domingo en este periodo.'] }[P.filter];
+    $('#recList').innerHTML = `<div class="empty"><b>${t[0]}</b>${t[1]}</div>`;
     return;
   }
   let html = '', lastM = '';
-  const multiMonth = P.mode === 'year' || P.mode === 'custom';
+  const multi = P.mode === 'year' || P.mode === 'custom';
   for (const d of list) {
     const dt = keyDate(d.key), mk = dt.getFullYear() + '-' + dt.getMonth();
-    if (multiMonth && mk !== lastM) { html += `<div class="mtitle">${MES[dt.getMonth()]} ${dt.getFullYear()}</div>`; lastM = mk; }
+    if (multi && mk !== lastM) { html += `<div class="mtitle">${MES[dt.getMonth()]} ${dt.getFullYear()}</div>`; lastM = mk; }
     html += dayCard(d);
   }
   $('#recList').innerHTML = html;
 }
 
-/* ---------- SUMMARY ---------- */
+/* ---------- RESUMEN ---------- */
 function chartSVG(a, b) {
-  const { lim } = rates();
   const nDays = Math.round((b - a) / 864e5);
   let bk = [], line = null;
   if (P.mode === 'year' || nDays > 62) {
-    let d = new Date(a.getFullYear(), a.getMonth(), 1);
-    while (d < b) {
+    for (let d = new Date(a.getFullYear(), a.getMonth(), 1); d < b; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
       const e = new Date(d.getFullYear(), d.getMonth() + 1, 1);
       const { T } = agg(Math.max(+d, +a), Math.min(+e, +b));
-      bk.push({ l: MES[d.getMonth()].slice(0, 3), n: T.normal / H, x: T.extra / H });
-      d = e;
+      bk.push({ l: MES[d.getMonth()].slice(0, 3), n: T.ord / H, x: T.comp / H });
     }
   } else {
     const m = new Map(agg(a, b).days.map(d => [d.key, d]));
-    for (let d = new Date(a); d < b; d.setDate(d.getDate() + 1)) {
+    for (let d = new Date(a); d < b; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
       const v = m.get(dayKey(d));
-      bk.push({ l: P.mode === 'week' ? DOW[d.getDay()] : String(d.getDate()), n: v ? v.normal / H : 0, x: v ? v.extra / H : 0 });
+      bk.push({ l: P.mode === 'week' ? DOW[d.getDay()] : String(d.getDate()), n: v ? v.ord / H : 0, x: v ? v.comp / H : 0 });
     }
-    line = lim > 0 ? lim / H : null;
+    const lim = schedMs(); line = lim > 0 ? lim / H : null;
   }
-  const W = 340, Ht = 190, L = 28, B = 22, T0 = 10, n = bk.length || 1;
+  const W = 340, Ht = 190, L = 28, B = 22, T0 = 12, n = bk.length || 1;
   let max = Math.max(1, line || 0, ...bk.map(v => v.n + v.x));
   const stepY = max <= 4 ? 1 : max <= 12 ? 2 : max <= 40 ? 10 : max <= 100 ? 20 : max <= 250 ? 50 : 100;
   max = Math.ceil(max / stepY) * stepY;
-  const ch = Ht - B - T0, cw = W - L, bw = cw / n, w = Math.max(2, bw * 0.62), rx = Math.min(4, w / 3);
+  const ch = Ht - B - T0, bw = (W - L) / n, w = Math.max(2, bw * 0.62), rx = Math.min(4, w / 3);
   const y = v => T0 + ch - (v / max) * ch;
   let s = `<svg viewBox="0 0 ${W} ${Ht}" font-family="inherit">`;
-  for (let v = 0; v <= max; v += stepY) s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#232936" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="9.5" fill="#5b6376">${v}h</text>`;
+  for (let v = 0; v <= max; v += stepY) s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#232936"/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end" font-size="9.5" fill="#5b6376">${v}h</text>`;
   const every = n > 16 ? Math.ceil(n / 8) : 1;
   bk.forEach((v, i) => {
     const x = L + i * bw + (bw - w) / 2;
-    const hn = (v.n / max) * ch, hx = (v.x / max) * ch;
-    if (v.n > 0) s += `<rect x="${x}" y="${y(v.n)}" width="${w}" height="${Math.max(1, hn)}" rx="${v.x > 0 ? 0 : rx}" fill="#2dd4bf"/>`;
-    if (v.x > 0) s += `<rect x="${x}" y="${y(v.n + v.x)}" width="${w}" height="${Math.max(1, hx)}" rx="${rx}" fill="#fbbf24"/>`;
+    if (v.n > 0) s += `<rect x="${x}" y="${y(v.n)}" width="${w}" height="${Math.max(1, v.n / max * ch)}" rx="${v.x > 0 ? 0 : rx}" fill="#2dd4bf"/>`;
+    if (v.x > 0) s += `<rect x="${x}" y="${y(v.n + v.x)}" width="${w}" height="${Math.max(1, v.x / max * ch)}" rx="${rx}" fill="#fbbf24"/>`;
     if (v.n === 0 && v.x === 0) s += `<rect x="${x}" y="${y(0) - 2}" width="${w}" height="2" rx="1" fill="#232936"/>`;
     if (i % every === 0) s += `<text x="${L + i * bw + bw / 2}" y="${Ht - 6}" text-anchor="middle" font-size="9.5" fill="#8b93a7">${v.l}</text>`;
   });
-  if (line) s += `<line x1="${L}" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="#fbbf24" stroke-opacity=".55" stroke-dasharray="4 4"/><text x="${W}" y="${y(line) - 4}" text-anchor="end" font-size="9" fill="#fbbf24" fill-opacity=".8">jornada ${String(line).replace('.', ',')}h</text>`;
+  if (line) s += `<line x1="${L}" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="#fbbf24" stroke-opacity=".55" stroke-dasharray="4 4"/><text x="${W}" y="${y(line) - 4}" text-anchor="end" font-size="9" fill="#fbbf24" fill-opacity=".85">horario ${String(+line.toFixed(2)).replace('.', ',')}h</text>`;
   return s + '</svg>';
 }
 function renderSummary() {
   const [a, b] = periodRange();
   const { T } = agg(a, b);
   const prev = agg(...prevRange()).T;
-  const { r, x } = rates();
-  const noRate = !r && !x;
-  const pctN = T.ms ? T.normal / T.ms * 100 : 0;
+  const S = DB.settings;
+  const pctN = T.ms ? T.ord / T.ms * 100 : 0;
   const avg = T.days ? T.ms / T.days : 0;
-  const diff = T.ms - prev.ms;
-  const diffPay = T.pay - prev.pay;
+  const diff = T.ms - prev.ms, diffPay = T.gross - prev.gross;
+  const mx = T.max ? keyDate(T.max.key) : null;
+  const pl = (x, w) => `${x} ${w}${x === 1 ? '' : 's'}`;
+  const row = (l, sub, v, cls = '') => `<div class="r ${cls}"><span>${l}${sub ? `<small>${sub}</small>` : ''}</span><b class="num">${v}</b></div>`;
   let cmp = '';
   if (prev.ms > 0 || T.ms > 0) {
     const up = diff >= 0;
-    cmp = `<div class="cmp"><div class="ic ${up ? 'up' : 'down'}">${up ? '↑' : '↓'}</div><p><b>${up ? '+' : '−'}${hm(Math.abs(diff))}</b> respecto ${P.mode === 'week' ? 'a ' : ''}${prevWord()}${noRate ? '' : ` · ${diffPay >= 0 ? '+' : '−'}${money(Math.abs(diffPay))}`}<span>Entonces: ${hm(prev.ms)} en ${prev.days} día${prev.days === 1 ? '' : 's'}</span></p></div>`;
+    cmp = `<div class="cmp"><div class="ic ${up ? 'up' : 'down'}">${up ? '↑' : '↓'}</div><p><b>${up ? '+' : '−'}${hm(Math.abs(diff))}</b> respecto ${prevWord()} · ${diffPay >= 0 ? '+' : '−'}${money(Math.abs(diffPay))} bruto<span>Entonces: ${hm(prev.ms)} en ${pl(prev.days, 'día')}, ${hm(prev.comp)} complementarias</span></p></div>`;
   }
-  const mx = T.max ? keyDate(T.max.key) : null;
   $('#sumBody').innerHTML = `
     <div class="hero">
-      <small>${noRate ? 'Horas trabajadas' : 'Te corresponde cobrar'}</small>
-      <div class="money num">${noRate ? hm(T.ms) : money(T.pay)}</div>
-      <div class="line2 num">${noRate ? `en ${T.days} día${T.days === 1 ? '' : 's'}` : `${hm(T.ms)} trabajadas en ${T.days} día${T.days === 1 ? '' : 's'}`}</div>
+      <small>Bruto estimado</small>
+      <div class="money num">${money(T.gross)}</div>
+      <div class="line2 num">Neto aprox. <b>${money(T.net)}</b> · ${hm(T.ms)} en ${pl(T.days, 'día')}</div>
       <div class="split"><i style="width:${pctN}%;background:#2dd4bf"></i><i style="width:${T.ms ? 100 - pctN : 0}%;background:#fbbf24"></i></div>
-      <div class="legend"><span style="--c:#2dd4bf">Normales ${hm(T.normal)}</span><span style="--c:#fbbf24">Extra ${hm(T.extra)}</span></div>
-      ${noRate ? `<button class="btn" style="margin-top:14px" data-goto="set">Configura tu precio/hora para ver lo que cobras →</button>` : ''}
+      <div class="legend"><span style="--c:#2dd4bf">En horario ${hm(T.ord)}</span><span style="--c:#fbbf24">Complementarias ${hm(T.comp)}</span></div>
     </div>
-    <div class="grid2">
-      <div class="kpi gold"><small>Horas extra</small><b class="num">${hm(T.extra)}</b><em>${noRate ? `${T.extraDays} día${T.extraDays === 1 ? '' : 's'} con extra` : `= ${money(T.extraPay)}`}</em></div>
-      <div class="kpi"><small>Horas normales</small><b class="num">${hm(T.normal)}</b><em>${noRate ? dec(T.normal) + ' h' : `= ${money(T.pay - T.extraPay)}`}</em></div>
-      <div class="kpi"><small>Media por día</small><b class="num">${hm(avg)}</b><em>${T.extraDays} día${T.extraDays === 1 ? '' : 's'} con extra</em></div>
+
+    <h2>Desglose</h2>
+    <div class="card brk" style="padding-top:4px;padding-bottom:4px">
+      ${row('Sueldo base', P.mode === 'month' ? 'Fijo mensual' : 'Fijo, según los meses del periodo', money(T.base))}
+      ${row('Horas complementarias', `${hm(T.comp)} × ${eur(num(S.comp))}`, money(T.e.comp))}
+      ${row('Plus nocturnidad', `${hm(T.night)} × ${eur(num(S.night))}`, money(T.e.night))}
+      ${row('Plus festividad', `${hm(T.fest)} × ${eur(num(S.fest))}`, money(T.e.fest))}
+      ${row('Plus domingo', `${hm(T.dom)} × ${eur(num(S.dom))}`, money(T.e.dom))}
+      ${row('Total bruto', '', money(T.gross), 'tot')}
+      ${row('Retenciones', `${eur(num(S.tax))} % (Seg. Social + IRPF)`, '−' + money(T.taxE), 'neg')}
+      ${row('Neto aproximado', '', money(T.net), 'net')}
+    </div>
+    <p class="note">Estimación. La nómina puede variar si el mes no está completo (alta a mitad de mes, huelga, baja…).</p>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="kpi gold"><small>Complementarias</small><b class="num">${hm(T.comp)}</b><em>${pl(T.compDays, 'día')} · ${money(T.e.comp)}</em></div>
+      <div class="kpi"><small>En horario</small><b class="num">${hm(T.ord)}</b><em>${pl(T.days, 'día')} trabajado${T.days === 1 ? '' : 's'}</em></div>
+      <div class="kpi"><small>Nocturnas</small><b class="num">${hm(T.night)}</b><em>+${money(T.e.night)}</em></div>
+      <div class="kpi"><small>Festivos / domingos</small><b class="num">${hm(T.fest)}</b><em>${pl(T.festDays, 'día')} · +${money(T.e.fest + T.e.dom)}</em></div>
+      <div class="kpi"><small>Media por día</small><b class="num">${hm(avg)}</b><em>total trabajado</em></div>
       <div class="kpi"><small>Día más largo</small><b class="num">${T.max ? hm(T.max.ms) : '—'}</b><em>${mx ? `${DOW[mx.getDay()]} ${mx.getDate()} ${MES[mx.getMonth()].slice(0, 3)}` : 'sin datos'}</em></div>
     </div>
+
     <h2>${P.mode === 'year' ? 'Horas por mes' : 'Horas por día'}</h2>
     <div class="card chart">${chartSVG(a, b)}
-      <div class="legend" style="margin-top:6px"><span style="--c:#2dd4bf">Normales</span><span style="--c:#fbbf24">Extra</span></div>
+      <div class="legend" style="margin-top:6px"><span style="--c:#2dd4bf">En horario</span><span style="--c:#fbbf24">Complementarias</span></div>
     </div>
     ${cmp ? `<h2>Comparativa</h2><div class="card" style="padding-top:6px">${cmp}</div>` : ''}
     <button class="btn primary" id="bCsvPeriod" style="margin-top:18px">⬇︎ Exportar este periodo (CSV)</button>`;
   $('#bCsvPeriod').onclick = () => exportCSV(a, b, `horas_${periodLabel().replace(/[^\wáéíóúñ]+/gi, '_')}.csv`);
 }
-document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) go(g.dataset.goto); });
 
-/* ---------- SETTINGS ---------- */
+/* ---------- AJUSTES ---------- */
 function fillSettings() {
-  const S = DB.settings;
-  $('#fRate').value = S.rate || '';
-  $('#fXRate').value = S.extraRate ?? '';
-  $('#fDaily').value = S.dailyHours ?? 8;
-  $('#fCur').value = S.currency || '€';
-}
-[['#fRate', 'rate'], ['#fXRate', 'extraRate'], ['#fDaily', 'dailyHours'], ['#fCur', 'currency']].forEach(([sel, k]) => {
-  $(sel).addEventListener('input', e => {
-    const v = e.target.value;
-    DB.settings[k] = k === 'currency' ? v : k === 'extraRate' ? (v === '' ? '' : Math.max(0, +v)) : Math.max(0, +v || 0);
-    save(); renderAll(false);
+  $$('[data-k]').forEach(el => {
+    const v = DB.settings[el.dataset.k];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
   });
-});
+  $('#swSunday').classList.toggle('on', !!DB.settings.sundayFest);
+  $('#swDomFest').classList.toggle('on', !!DB.settings.domInFest);
+  renderRates();
+}
+function renderRates() {
+  const S = DB.settings, c = num(S.comp), n = num(S.night), d = num(S.dom), f = num(S.fest), fh = f + (S.domInFest ? d : 0);
+  const r = (l, v) => `<div class="r"><span>${l}</span><b class="num">${money(v)}/h</b></div>`;
+  $('#rateTable').innerHTML =
+    r('En horario, día normal', 0).replace('0,00 ' + S.currency + '/h', 'incluida en el base') +
+    r('Complementaria', c) + r('Complementaria nocturna', c + n) +
+    r('Complementaria en domingo', c + f + d) + r('Compl. nocturna en domingo', c + f + d + n) +
+    r('Complementaria en festivo', c + fh) + r('Compl. nocturna en festivo', c + fh + n) +
+    r('En horario en domingo (+ base)', f + d) + r('En horario en festivo (+ base)', fh);
+}
+$$('[data-k]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+  const k = el.dataset.k;
+  let v;
+  if (el.type === 'checkbox') v = el.checked;
+  else if (el.type === 'number') v = el.value === '' ? 0 : Math.max(0, parseFloat(el.value) || 0);
+  else v = el.value;
+  if (el.type === 'time' && !v) return;
+  DB.settings[k] = v;
+  if (k === 'sundayFest') $('#swSunday').classList.toggle('on', v);
+  if (k === 'domInFest') $('#swDomFest').classList.toggle('on', v);
+  save(); renderRates(); renderAll(false);
+}));
+$('#bDefaults').onclick = async () => {
+  if (!await ask('Restablecer precios', 'Se volverán a poner el sueldo base, el horario, los precios por hora y la retención por defecto. Tus fichajes no se tocan.', 'Restablecer')) return;
+  const cur = DB.settings.currency;
+  DB.settings = { ...DEF, currency: cur }; save(); fillSettings(); renderAll(); toast('Valores por defecto restablecidos');
+};
 
-/* ---------- export / import ---------- */
+/* ---------- exportar / importar ---------- */
 async function download(name, content, type) {
   const blob = new Blob([content], { type });
   try {
@@ -606,25 +756,28 @@ async function download(name, content, type) {
 }
 function exportCSV(a, b, name) {
   const { days, T } = agg(a, b);
-  const rows = [['Fecha', 'Día', 'Fichajes', 'Horas totales', 'Horas normales', 'Horas extra', 'Importe (' + DB.settings.currency + ')', 'Notas']];
+  const c2 = v => v.toFixed(2).replace('.', ',');
+  const rows = [['Fecha', 'Día', 'Festivo', 'Fichajes', 'Horas totales', 'En horario', 'Complementarias', 'Nocturnas', 'Festivas', 'Domingo', 'Variable (' + DB.settings.currency + ')', 'Notas']];
   [...days].reverse().forEach(d => {
     const dt = keyDate(d.key);
-    rows.push([`${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}`, DOW[dt.getDay()],
+    rows.push([`${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()}`, DOW[dt.getDay()], festLabel(d.key) ? 'Sí' : 'No',
       d.sessions.map(s => `${clock(s.start)}-${s.end ? clock(s.end) : 'en curso'}`).join(' | '),
-      dec(d.ms), dec(d.normal), dec(d.extra), d.pay.toFixed(2).replace('.', ','), d.sessions.map(s => s.note).filter(Boolean).join(' / ')]);
+      dec(d.ms), dec(d.ord), dec(d.comp), dec(d.night), dec(d.fest), dec(d.dom), c2(d.e.var), d.sessions.map(s => s.note).filter(Boolean).join(' / ')]);
   });
   rows.push([]);
-  rows.push(['TOTAL', '', `${T.days} días`, dec(T.ms), dec(T.normal), dec(T.extra), T.pay.toFixed(2).replace('.', ','), '']);
+  rows.push(['TOTAL HORAS', '', '', `${T.days} días`, dec(T.ms), dec(T.ord), dec(T.comp), dec(T.night), dec(T.fest), dec(T.dom), c2(T.e.var), '']);
+  rows.push([]);
+  [['Sueldo base', T.base], ['Horas complementarias', T.e.comp], ['Plus nocturnidad', T.e.night], ['Plus festividad', T.e.fest], ['Plus domingo', T.e.dom], ['TOTAL BRUTO', T.gross], [`Retenciones (${eur(num(DB.settings.tax))} %)`, -T.taxE], ['NETO APROXIMADO', T.net]]
+    .forEach(([l, v]) => rows.push([l, '', '', '', '', '', '', '', '', '', c2(v), '']));
   const csv = '﻿' + rows.map(r => r.map(c => /[;"\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(';')).join('\r\n');
   download(name, csv, 'text/csv;charset=utf-8');
 }
 $('#bCsv').onclick = () => {
   if (!DB.sessions.length) return toast('Aún no hay registros');
-  const min = Math.min(...DB.sessions.map(s => s.start));
-  const a = new Date(min); a.setHours(0, 0, 0, 0);
-  exportCSV(a, new Date(Date.now() + 864e5), 'mis_horas_todo.csv');
+  const a = new Date(Math.min(...DB.sessions.map(s => s.start)));
+  exportCSV(new Date(a.getFullYear(), a.getMonth(), 1), new Date(Date.now() + 864e5), 'mis_horas_todo.csv');
 };
-$('#bBackup').onclick = () => download(`mis_horas_copia_${dayKey(Date.now())}.json`, JSON.stringify({ app: 'mishoras', v: 1, savedAt: new Date().toISOString(), ...DB }, null, 1), 'application/json');
+$('#bBackup').onclick = () => download(`mis_horas_copia_${dayKey(Date.now())}.json`, JSON.stringify({ app: 'mishoras', v: 2, savedAt: new Date().toISOString(), ...DB }, null, 1), 'application/json');
 $('#bRestore').onclick = () => $('#fileIn').click();
 $('#fileIn').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
@@ -634,21 +787,21 @@ $('#fileIn').onchange = async e => {
     if (!Array.isArray(p.sessions)) throw 0;
     const ids = new Set(DB.sessions.map(s => s.id));
     const add = p.sessions.filter(s => s && typeof s.start === 'number' && !ids.has(s.id));
-    if (!await ask('Restaurar copia', `La copia tiene ${p.sessions.length} fichajes, de los cuales ${add.length} son nuevos. Se añadirán y se usarán también sus ajustes.`, 'Restaurar')) return;
+    if (!await ask('Restaurar copia', `La copia tiene ${p.sessions.length} fichajes, de los cuales ${add.length} son nuevos. Se añadirán junto con sus festivos${p.v === 2 ? ' y sus ajustes' : ''}.`, 'Restaurar')) return;
     DB.sessions.push(...add);
-    if (p.settings) DB.settings = { ...DEF, ...p.settings };
-    const opens = DB.sessions.filter(s => s.end == null).sort((x, y) => y.start - x.start);
-    opens.slice(1).forEach(s => s.end = s.start);
+    Object.assign(DB.holidays, p.holidays || {});
+    if (p.v === 2 && p.settings) for (const k in DEF) if (p.settings[k] !== undefined) DB.settings[k] = p.settings[k];
+    DB.sessions.filter(s => s.end == null).sort((x, y) => y.start - x.start).slice(1).forEach(s => s.end = s.start);
     save(); fillSettings(); renderAll(); toast(`Copia restaurada · ${add.length} fichajes añadidos`);
   } catch (err) { toast('Ese archivo no es una copia válida'); }
 };
 $('#bWipe').onclick = async () => {
   if (!DB.sessions.length) return toast('No hay registros que borrar');
-  if (!await ask('¿Borrar todo?', `Se borrarán ${DB.sessions.length} fichajes de este móvil y no se podrán recuperar, salvo que tengas una copia de seguridad.`, 'Sí, borrar todo', true)) return;
-  DB.sessions = []; save(); renderAll(); toast('Registros borrados');
+  if (!await ask('¿Borrar todo?', `Se borrarán ${DB.sessions.length} fichajes y los festivos marcados de este móvil. No se podrán recuperar, salvo que tengas una copia de seguridad.`, 'Sí, borrar todo', true)) return;
+  DB.sessions = []; DB.holidays = {}; save(); renderAll(); toast('Registros borrados');
 };
 
-/* ---------- sheets ---------- */
+/* ---------- hojas ---------- */
 function openSheet(html) { $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#overlay').classList.add('on'); $('#sheet').classList.add('on'); }
 function ask(title, text, ok, danger) {
   return new Promise(res => {
@@ -664,16 +817,28 @@ $('#overlay').onclick = closeSheet;
 function openDay(key) {
   const dt = keyDate(key);
   const ss = DB.sessions.filter(s => dayKey(s.start) === key).sort((a, b) => a.start - b.start);
-  const { days } = agg(dt, new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1));
-  const d = days[0];
+  const d = agg(dt, new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 1)).days[0];
+  const autoSun = DB.settings.sundayFest && dt.getDay() === 0 && !DB.holidays[key];
+  const parts = d ? [
+    ['En horario', hm(d.ord), ''],
+    ['Complementarias', hm(d.comp), d.e.comp],
+    ['Nocturnas', hm(d.night), d.e.night],
+    ['Festivas', hm(d.fest), d.e.fest],
+    ['Domingo', hm(d.dom), d.e.dom],
+  ].filter((p, i) => i === 0 || p[2] > 0.005) : [];
   openSheet(`
     <h3>${cap(dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>
-    <div class="sub num">${d ? `${hm(d.ms)} · ${money(d.pay)}${d.extra > 0 ? ` · +${hm(d.extra)} extra` : ''}` : 'Sin fichajes'}</div>
+    <div class="sub num">${d ? `${hm(d.ms)} trabajadas${d.e.var > 0.005 ? ` · +${money(d.e.var)} sobre el base` : ''}` : 'Sin fichajes'}</div>
+    ${parts.length ? `<div class="card brk" style="margin-top:12px;padding-top:2px;padding-bottom:2px">${parts.map(p => `<div class="r"><span>${p[0]}<small class="num">${p[1]}</small></span><b class="num">${p[2] === '' ? 'en el base' : '+' + money(p[2])}</b></div>`).join('')}</div>` : ''}
+    ${autoSun
+      ? `<div class="srow" style="margin-top:12px"><span>Domingo<br><span class="muted">Se paga como festivo automáticamente</span></span><span class="switch on" style="opacity:.6"></span></div>`
+      : `<button class="srow" data-festday="${key}" style="margin-top:12px"><span>Día festivo<br><span class="muted">Aplica el plus de festividad</span></span><span class="switch ${DB.holidays[key] ? 'on' : ''}"></span></button>`}
     ${ss.map(s => `<button class="srow" data-edit="${s.id}"><span class="num">${clock(s.start)} → ${s.end ? clock(s.end) + (dayKey(s.end) !== key ? ' <span class="muted">(+1)</span>' : '') : '<span class="live-tag">en curso</span>'}${s.note ? `<br><span class="muted">${esc(s.note)}</span>` : ''}</span><span class="muted">Editar ›</span></button>`).join('')}
-    <button class="btn primary" data-addday="${key}" style="margin-top:14px">＋ Añadir tramo a este día</button>
+    <button class="btn primary" data-addday="${key}" style="margin-top:14px">＋ Añadir fichaje a este día</button>
     <button class="btn" data-close>Cerrar</button>`);
 }
 $('#sheet').addEventListener('click', e => {
+  const fd = e.target.closest('[data-festday]'); if (fd) { const k = fd.dataset.festday; toggleHoliday(k); openDay(k); return; }
   const ed = e.target.closest('[data-edit]'); if (ed) { openEdit(DB.sessions.find(s => s.id === ed.dataset.edit)); return; }
   const ad = e.target.closest('[data-addday]'); if (ad) { openEdit(null, ad.dataset.addday); return; }
   if (e.target.closest('[data-close]')) closeSheet();
@@ -681,16 +846,14 @@ $('#sheet').addEventListener('click', e => {
 function openEdit(s, presetKey) {
   const isNew = !s;
   const k = s ? dayKey(s.start) : presetKey;
-  const tin = s ? clock(s.start) : '';
-  const tout = s && s.end ? clock(s.end) : '';
   openSheet(`
     <h3>${isNew ? 'Añadir fichaje' : 'Editar fichaje'}</h3>
     <div class="sub">${isNew ? 'Para cuando se te olvide pulsar el botón' : 'Corrige la hora si hace falta'}</div>
     <div class="fgrid">
       <label class="full">Fecha<input class="inp" type="date" id="eDate" value="${k}"></label>
-      <label>Entrada<input class="inp" type="time" id="eIn" value="${tin}"></label>
-      <label>Salida<input class="inp" type="time" id="eOut" value="${tout}"></label>
-      <label class="full">Nota (opcional)<input class="inp" type="text" id="eNote" maxlength="80" placeholder="Ej.: turno de noche, festivo…" value="${esc(s?.note || '')}"></label>
+      <label>Entrada<input class="inp" type="time" id="eIn" value="${s ? clock(s.start) : ''}"></label>
+      <label>Salida<input class="inp" type="time" id="eOut" value="${s && s.end ? clock(s.end) : ''}"></label>
+      <label class="full">Nota (opcional)<input class="inp" type="text" id="eNote" maxlength="80" placeholder="Ej.: inventario, cambio de turno…" value="${esc(s?.note || '')}"></label>
     </div>
     <div class="err" id="eErr"></div>
     <button class="btn primary" id="eSave">Guardar</button>
@@ -723,7 +886,7 @@ function openEdit(s, presetKey) {
 }
 $('#fab').onclick = () => openEdit(null, dayKey(Date.now()));
 
-/* ---------- toast ---------- */
+/* ---------- aviso ---------- */
 let tt;
 function toast(msg, undo) {
   $('#toastMsg').textContent = msg;
@@ -735,7 +898,7 @@ function toast(msg, undo) {
   function hide() { t.classList.remove('on'); }
 }
 
-/* ---------- navigation ---------- */
+/* ---------- navegación ---------- */
 function go(t) {
   tab = t;
   $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
@@ -752,20 +915,19 @@ function renderAll(pbars = true) {
   if (tab === 'sum') renderSummary();
 }
 
-/* ---------- install hint ---------- */
 const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 if (!standalone && /iphone|ipad|android/i.test(navigator.userAgent)) {
   $('#installChip').hidden = false;
   $('#installChip').onclick = () => { go('set'); setTimeout(() => $('.steps').scrollIntoView({ behavior: 'smooth', block: 'center' }), 250); };
 }
 
-/* ---------- start ---------- */
+/* ---------- arranque ---------- */
 load(); fillSettings(); renderAll();
 setInterval(() => { if (tab === 'home') renderHome(); }, 1000);
 setInterval(() => { if (active() && !$('#sheet').classList.contains('on')) { if (tab === 'rec') renderRecords(); if (tab === 'sum') renderSummary(); } }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAll(); });
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
-if ('serviceWorker' in navigator && location.protocol === 'https:') { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
 </body>
